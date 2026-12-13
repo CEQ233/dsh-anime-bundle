@@ -12,7 +12,7 @@
 - **插件清单**：默认 10 个，可单独开关；显示版本、未安装、本地链接、可更新。
 - **添加 / 移除插件**：「添加插件」列出**已安装但不在清单里**的第三方插件，可加入外观或功能组；每行的 `×` 只把条目从清单移除，**不卸载、不改开关**；「恢复默认清单」一键还原。
 - **一键下载缺失**：按清单里的锁定版本把缺的插件装回来，并把原本开着的重新打开。
-- **检查更新 / 更新全部**：走 npm 仓库比对最新版；更新时按 DSH 官方路径「先卸载、再安装」（宿主 `installBundle` 只用于新增，已在 profile 里的包会被拒绝），安装失败自动把旧版本装回去。
+- **检查更新 / 更新全部**：走 npm 仓库比对**兼容当前 DSH 的**最新版；DSH 0.3 用官方 `updateBundle`（先校验兼容性，失败自动回滚），老宿主回退到「先卸载、再安装」。
 - **插件本体更新**：设置页底部显示本插件当前版本，一键比对 npm 上的 `latest`，附 GitHub / npm 链接；主「检查更新」也会顺带查一次本体。不会在运行中替换自身，更新走「设置 → 插件」卸载后重装。
 - **自检**：提示词、状态文件、插件清单各查一遍，结果直接显示在页面上。
 
@@ -43,20 +43,23 @@ dsh plugin --profile desktop add "link:<克隆下来的目录>"
 
 | 插件 | 分组 | 锁定版本 |
 |---|---|---|
-| `dafy-whale-theme` 蓝色大肥鱼主题 | 外观 | 2.1.0 |
+| `dafy-whale-theme` 蓝色大肥鱼主题 | 外观 | 2.5.2 |
 | `dsh-whale-widget` 鲸鱼挂件 | 外观 | 0.4.2 |
-| `dsh-boot-suite` 开机动画套件 | 外观 | 2.16.13 |
+| `dsh-boot-suite` 开机动画套件 | 外观 | 2.16.18 |
 | `dsh-splash-animation` 开屏动画 | 外观 | GitHub（默认关闭） |
-| `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager` 皮肤管理器 | 外观 | 0.1.11 |
-| `@smalltailqwq/dsh-client-ui-skin-maid-atelier` 深海女仆工坊 | 外观 | 0.1.12 |
-| `dsh-mnemon` 记忆 | 功能 | 0.5.53 |
-| `dsh-context` 上下文面板 | 功能 | 0.87.1 |
+| `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager` 皮肤管理器 | 外观 | 0.3.0-rc.1 |
+| `@smalltailqwq/dsh-client-ui-skin-maid-atelier` 深海女仆工坊 | 外观 | 0.3.0-rc.1 |
+| `dsh-mnemon` 记忆 | 功能 | 0.5.67 |
+| `dsh-context` 上下文面板 | 功能 | 0.94.1 |
 | `dsh-media-serve` 媒体服务 | 功能 | 0.2.4 |
-| `dsh-mcp-panel` MCP 面板 | 功能 | 0.6.35 |
+| `dsh-mcp-panel` MCP 面板 | 功能 | 0.6.37 |
 
 这些**都不随本插件打包**，安装时按清单单独拉取：npm 包用锁定版本，`dsh-splash-animation` 走 GitHub 仓库。
 `dsh-splash-animation` 和「开机动画套件」的开场动画建议**二选一**，默认关闭，需要时在「大肥鱼模式」里单独打开。
 它不参与 npm 更新检查（不在 npm 上）；更新时重新从 GitHub 安装即可。
+
+本版本要求 **DSH 0.3.0-rc.1** 或更高的 0.3.x。0.3 起 WebServer 路由默认要求认证，
+设置页的同源请求会自动带 Cookie；更新全部只选择兼容当前 DSH 的版本。
 
 ## 增删规则
 

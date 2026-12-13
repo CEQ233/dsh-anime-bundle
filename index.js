@@ -582,6 +582,46 @@ function createApi(ctx, state) {
     throw lastError || new Error('查询失败')
   }
 
+  /**
+   * 0.3 起宿主能直接列出版本和兼容性：只把兼容当前 DSH 的最新版当作可更新。
+   * 老版本没有 listVersions 时回退到 registry 的 latest。
+   */
+  async function resolveUpdateTarget(registry, packageName, currentVersion) {
+    const manager = ctx.pluginManager
+    if (typeof manager.listVersions === 'function') {
+      let list
+      try {
+        list = await manager.listVersions(packageName)
+      } catch (error) {
+        return { ok: false, error: `读取版本列表失败：${String((error && error.message) || error)}` }
+      }
+      if (list && list.status === 'listed') {
+        const versions = Array.isArray(list.versions) ? list.versions : []
+        const compatible = versions.find((item) => item && !item.incompatible && !item.deprecated)
+        if (compatible) {
+          return { ok: true, latest: compatible.version, compatible: true }
+        }
+        const blocked = versions.find((item) => item && item.incompatible)
+        return {
+          ok: true,
+          latest: currentVersion || list.installed || null,
+          compatible: false,
+          blocked: blocked
+            ? {
+                version: blocked.version,
+                requirements: (blocked.incompatible && blocked.incompatible.requirements) || null,
+              }
+            : null,
+        }
+      }
+      if (list && list.status === 'refused' && list.problem !== 'not-updatable') {
+        return { ok: false, error: `读取版本列表失败：${list.reason || list.problem}` }
+      }
+    }
+    const latest = await fetchLatest(registry, packageName)
+    return { ok: true, latest, compatible: true }
+  }
+
   /* ---------------- 单个动作 ---------------- */
 
   async function actionSetPlugin(body) {
@@ -912,18 +952,29 @@ function createApi(ctx, state) {
         job.current = entry.name
         job.phase = 'check'
         try {
-          const latest = await fetchLatest(registry, entry.name)
-          state.updates[entry.name] = { latest, checkedAt: Date.now() }
           const bundle = map.get(entry.name)
           const current = bundle && bundle.version ? String(bundle.version) : null
-          const newer = current ? isNewer(latest, current) : true
+          const target = await resolveUpdateTarget(registry, entry.name, current)
+          if (!target.ok) throw new Error(target.error)
+          const latest = target.latest || current
+          state.updates[entry.name] = {
+            latest,
+            checkedAt: Date.now(),
+            compatible: target.compatible !== false,
+          }
+          const newer = Boolean(current && latest && isNewer(latest, current))
+          let message = newer ? `可更新：${current} → ${latest}` : `已是最新 ${current || latest}`
+          if (!newer && target.blocked) {
+            message = `已是最新兼容版本 ${current || latest}（${target.blocked.version} 不支持当前 DSH）`
+          }
           pushResult(job, {
             name: entry.name,
             ok: true,
-            message: newer ? `可更新：${current || '未安装'} → ${latest}` : `已是最新 ${latest}`,
+            message,
             latest,
             current,
             newer,
+            compatible: target.compatible !== false,
           })
         } catch (error) {
           pushResult(job, {
@@ -996,9 +1047,24 @@ function createApi(ctx, state) {
         job.current = name
         job.phase = 'update'
         try {
+          if (typeof ctx.pluginManager.updateBundle === 'function') {
+            /* DSH 0.3 的官方更新路径：先校验 registry 上的版本与兼容性，再替换；
+               失败时宿主自动把旧版本装回来。 */
+            const updateResult = await ctx.pluginManager.updateBundle(name, target.latest, {
+              requestId: `${job.id}-${name}`,
+            })
+            const change = updateResult && updateResult.result
+            const ok = Boolean(change) && change.application !== 'failed' && !change.error
+            let message = ok ? `已更新到 ${target.latest}` : describeChange(change)
+            if (!ok && updateResult && updateResult.restore && updateResult.restore.application !== 'failed') {
+              message += `（已回滚到 ${updateResult.from}）`
+            }
+            pushResult(job, { name, ok, message })
+            continue
+          }
           /* DSH 的 installBundle 只负责「新增」：包已经在这个 profile 的 dependencies 里时，
              宿主会抛 already-installed（桌面端常驻 HMR，必走这条）。官方 UI 的更新路径是
-             「先卸载，再安装」，这里照做；装新版本失败就把旧版本装回去，别把人家的插件弄丢。 */
+              「先卸载，再安装」，这里照做；装新版本失败就把旧版本装回去，别把人家的插件弄丢。 */
           await ctx.pluginManager.removeBundle(name)
           const result = await ctx.pluginManager.installBundle(`${name}@${target.latest}`, {
             enabled: target.enabled,

@@ -1,5 +1,25 @@
 # 更新日志
 
+## 1.0.6 — 2026-12-13
+
+### 适配
+
+- **支持 DSH 0.3.0-rc.1**：`engines.dsh` 改为 `^0.3.0-rc.1`，peer 范围同步改为 `>=0.3.0-rc.1 <0.4.0-0`。
+  0.3 起 WebServer 路由默认要求认证；设置页同源请求会自动带 Cookie，无需额外改动。
+- 更新检查改用 `pluginManager.listVersions()`，只把**兼容当前 DSH** 的版本算作可更新；
+  `更新全部` 改用 0.3 的 `pluginManager.updateBundle()`（先校验、失败自动回滚），
+  没有该 API 时回退到旧的「卸载再安装」路径。
+- 只把与当前 DSH 兼容的版本算作可更新目标，不兼容的版本会被跳过。
+
+### 变更
+
+- 默认清单 pin 刷新到当前最新兼容版本：
+  `dafy-whale-theme` 2.1.0 → **2.5.2**、`dsh-boot-suite` 2.16.13 → **2.16.18**、
+  `deep-whale-manager` 0.1.11 → **0.3.0-rc.1**、`maid-atelier` 0.1.12 → **0.3.0-rc.1**、
+  `dsh-mnemon` 0.5.53 → **0.5.67**、`dsh-context` 0.87.1 → **0.94.1**、
+  `dsh-mcp-panel` 0.6.35 → **0.6.37**。
+  `dsh-whale-widget` 0.4.2、`dsh-media-serve` 0.2.4 已是最新。
+
 ## 1.0.5 — 2026-11-23
 
 ### 新增
