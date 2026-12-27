@@ -1,5 +1,25 @@
 # 更新日志
 
+## 1.0.7 — 2026-12-27
+
+### 适配
+
+- **支持 DSH 0.4.0-rc.1**：`engines.dsh` 改为 `^0.4.0-rc.1`，peer 范围同步改为 `>=0.4.0-rc.1 <0.5.0-0`。
+- 对照 0.3.0-rc.1 → 0.4.0-rc.1 的升级指南，未发现影响本插件所用
+  WebServer / PluginManager / SystemPrompt / 设置插槽的破坏性变更；继续使用
+  `listVersions` + `updateBundle`，实测在 0.4 上更新 5 个插件成功。
+- `dsh-mnemon` 上游 npm 1.0.7 尚未带上 `0.4.0-rc.1` 的 engines 声明（上游 main 已补上）；
+  本机使用加上同一引擎声明的本地 1.0.7 副本。
+
+### 变更
+
+- 默认清单 pin 刷新到当前最新兼容版本：
+  `dsh-whale-widget` 0.4.2 → **0.4.3**、`dsh-boot-suite` 2.16.18 → **2.16.21**、
+  `deep-whale-manager` / `maid-atelier` 0.3.0-rc.1 → **0.4.0-rc.1**、
+  `dsh-mnemon` 0.5.67 → **1.0.7**、`dsh-context` 0.94.1 → **0.100.1**、
+  `dsh-mcp-panel` 0.6.37 → **0.7.10**。
+  `dafy-whale-theme` 2.5.2、`dsh-media-serve` 0.2.4 已是最新。
+
 ## 1.0.6 — 2026-12-13
 
 ### 适配

@@ -44,22 +44,26 @@ dsh plugin --profile desktop add "link:<克隆下来的目录>"
 | 插件 | 分组 | 锁定版本 |
 |---|---|---|
 | `dafy-whale-theme` 蓝色大肥鱼主题 | 外观 | 2.5.2 |
-| `dsh-whale-widget` 鲸鱼挂件 | 外观 | 0.4.2 |
-| `dsh-boot-suite` 开机动画套件 | 外观 | 2.16.18 |
+| `dsh-whale-widget` 鲸鱼挂件 | 外观 | 0.4.3 |
+| `dsh-boot-suite` 开机动画套件 | 外观 | 2.16.21 |
 | `dsh-splash-animation` 开屏动画 | 外观 | GitHub（默认关闭） |
-| `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager` 皮肤管理器 | 外观 | 0.3.0-rc.1 |
-| `@smalltailqwq/dsh-client-ui-skin-maid-atelier` 深海女仆工坊 | 外观 | 0.3.0-rc.1 |
-| `dsh-mnemon` 记忆 | 功能 | 0.5.67 |
-| `dsh-context` 上下文面板 | 功能 | 0.94.1 |
+| `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager` 皮肤管理器 | 外观 | 0.4.0-rc.1 |
+| `@smalltailqwq/dsh-client-ui-skin-maid-atelier` 深海女仆工坊 | 外观 | 0.4.0-rc.1 |
+| `dsh-mnemon` 记忆 | 功能 | 1.0.7 |
+| `dsh-context` 上下文面板 | 功能 | 0.100.1 |
 | `dsh-media-serve` 媒体服务 | 功能 | 0.2.4 |
-| `dsh-mcp-panel` MCP 面板 | 功能 | 0.6.37 |
+| `dsh-mcp-panel` MCP 面板 | 功能 | 0.7.10 |
 
 这些**都不随本插件打包**，安装时按清单单独拉取：npm 包用锁定版本，`dsh-splash-animation` 走 GitHub 仓库。
 `dsh-splash-animation` 和「开机动画套件」的开场动画建议**二选一**，默认关闭，需要时在「大肥鱼模式」里单独打开。
 它不参与 npm 更新检查（不在 npm 上）；更新时重新从 GitHub 安装即可。
 
-本版本要求 **DSH 0.3.0-rc.1** 或更高的 0.3.x。0.3 起 WebServer 路由默认要求认证，
+本版本要求 **DSH 0.4.0-rc.1** 或更高的 0.4.x。0.3 起 WebServer 路由默认要求认证，
 设置页的同源请求会自动带 Cookie；更新全部只选择兼容当前 DSH 的版本。
+
+> `dsh-mnemon` 上游 npm 1.0.7 的 `engines.dsh` 还没写 `0.4.0-rc.1`（上游 main 已补上，
+> 但 npm 还没发新版）。本机用的是加上同样引擎声明的本地 1.0.7 副本；等上游发布带修复的版本后，
+> 再把清单 pin 换成那个 npm 版本即可。
 
 ## 增删规则
 
